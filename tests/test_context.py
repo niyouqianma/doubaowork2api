@@ -7,7 +7,7 @@ from doubao_work2api.models import ChatCompletionRequest
 def test_auto_truncation_keeps_system_and_whole_tool_turns():
     messages = [
         {"role": "system", "content": "Keep this instruction"},
-        {"role": "user", "content": "x" * 295000},
+        {"role": "user", "content": "x" * 1_200_000},
         {"role": "assistant", "content": None, "tool_calls": [{"id": "call_old", "type": "function", "function": {"name": "lookup", "arguments": "{}"}}]},
         {"role": "tool", "tool_call_id": "call_old", "content": "old result"},
         {"role": "user", "content": "latest question"},
@@ -20,13 +20,13 @@ def test_auto_truncation_keeps_system_and_whole_tool_turns():
 
 
 def test_default_rejects_overflow_and_does_not_silently_drop():
-    request = ChatCompletionRequest(messages=[{"role": "user", "content": "x" * 300000}])
+    request = ChatCompletionRequest(messages=[{"role": "user", "content": "x" * 1_200_000}])
     with pytest.raises(ContextLengthError):
         apply_context_budget(request)
 
 
 def test_latest_turn_and_system_are_never_cut_in_half():
-    request = ChatCompletionRequest(messages=[{"role": "system", "content": "x" * 295000}, {"role": "user", "content": "latest"}], truncation="auto")
+    request = ChatCompletionRequest(messages=[{"role": "system", "content": "x" * 1_200_000}, {"role": "user", "content": "latest"}], truncation="auto")
     with pytest.raises(ContextLengthError):
         apply_context_budget(request)
 

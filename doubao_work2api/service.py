@@ -42,6 +42,7 @@ from .image_inputs import load_image, ImageInput
 from .image_upload import upload_image, ImageUploadError
 from .request_contract import enforce_contract, validate_tool_arguments, estimate_tokens
 from .output_budget import OutputBudget
+from .token_estimate import estimate_text_tokens
 
 
 class ChatService:
@@ -143,7 +144,7 @@ class ChatService:
                 content=answer,
                 reasoning="".join(reasoning),
                 prompt_tokens=estimate_request_tokens(request),
-                completion_tokens=estimate_tokens(output_text),
+                completion_tokens=estimate_text_tokens(output_text),
             )
             result["choices"][0]["finish_reason"] = finish_reason
             result["usage"]["is_estimated"] = True
@@ -220,7 +221,7 @@ class ChatService:
             if request.stream_options and request.stream_options.get("include_usage"):
                 from .context import estimate_request_tokens
                 prompt_count = estimate_request_tokens(request)
-                completion_count = estimate_tokens("".join(visible_output))
+                completion_count = estimate_text_tokens("".join(visible_output))
                 yield sse_data({
                     "id": request_id, "object": "chat.completion.chunk", "model": request.normalized_model,
                     "created": int(time.time()), "choices": [],
@@ -520,8 +521,8 @@ class ChatService:
         entry.meta['native_reused'] = request._native_reused
         from .context import estimate_request_tokens
         entry.input_tokens = estimate_request_tokens(request)
-        entry.output_tokens = estimate_tokens(output)
-        entry.reasoning_tokens = estimate_tokens(reasoning) if reasoning else 0
+        entry.output_tokens = estimate_text_tokens(output)
+        entry.reasoning_tokens = estimate_text_tokens(reasoning) if reasoning else 0
         entry.usage_estimated = True
         if request._official_usage:
             value = request._official_usage
