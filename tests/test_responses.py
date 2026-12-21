@@ -517,7 +517,7 @@ def test_chat_to_response_marks_length_incomplete_even_without_content() -> None
     assert response["output"] == []
 
 
-def test_usage_estimation_uses_utf8_byte_counts() -> None:
+def test_usage_estimation_uses_token_heuristic() -> None:
     response = chat_to_response(
         {
             "created": 1700000000,
@@ -531,9 +531,11 @@ def test_usage_estimation_uses_utf8_byte_counts() -> None:
         },
         {"model": "deepseek-v4.1-flash", "input": "豆包"},
     )
-    assert response["usage"]["input_tokens"] == 8
-    assert response["usage"]["output_tokens"] == 3
-    assert response["usage"]["total_tokens"] == 11
+    # Input is serialized as JSON ("豆包": 2 ASCII quotes + 2 CJK chars), so
+    # ceil(2/4 + 2*2/3) = 2 tokens; one CJK output character is 1 token.
+    assert response["usage"]["input_tokens"] == 2
+    assert response["usage"]["output_tokens"] == 1
+    assert response["usage"]["total_tokens"] == 3
     assert response["usage"]["estimated"] is True
 
 

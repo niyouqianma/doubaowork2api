@@ -7,7 +7,8 @@ from typing import Any
 from .catalog import request_model
 from .errors import GatewayError
 from .models import ChatCompletionRequest, ChatMessage
-from .request_contract import estimate_tokens, get_output_limit, render_contract_instructions
+from .request_contract import get_output_limit, render_contract_instructions
+from .token_estimate import estimate_text_tokens
 
 
 class ContextLengthError(GatewayError):
@@ -41,7 +42,7 @@ def estimate_request_tokens(request: ChatCompletionRequest) -> int:
     images = sum(1 for message in request.messages if isinstance(message.content, list) for part in message.content if part.get("type") == "image_url")
     # Image encodings never count as text. The fixed allowance is a budget
     # estimate; the upstream does not expose an exact image tokenizer.
-    return estimate_tokens(text) + images * 4096 + len(request.messages) * 8
+    return estimate_text_tokens(text) + images * 4096 + len(request.messages) * 8
 
 
 def apply_context_budget(request: ChatCompletionRequest) -> ChatCompletionRequest:

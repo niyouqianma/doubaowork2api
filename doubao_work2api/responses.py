@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from .errors import GatewayError
 from .models import ChatCompletionRequest, ChatMessage
 from .compatibility import IGNORED_RESPONSE_INCLUDES, without_client_hints
+from .token_estimate import estimate_text_tokens
 
 
 class ResponsesConversionError(GatewayError):
@@ -1152,9 +1153,7 @@ def _normalize_error(
 
 
 def _estimate_tokens(text: str) -> int:
-    if not text:
-        return 0
-    return len(text.encode("utf-8"))
+    return estimate_text_tokens(text)
 
 
 def _usage_from_chat(
